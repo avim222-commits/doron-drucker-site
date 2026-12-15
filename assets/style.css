@@ -1,0 +1,1370 @@
+/* דורון דרוקר: "רק להיום"
+   ארבע ערכות לפי השעה בישראל: שחר, יום, שקיעה, לילה (נקבע ב-time.js).
+*/
+
+/* גופנים כמו באתר המכללה: Bellefair לכותרות, IBM Plex Sans Hebrew לטקסט (שניהם ברישיון OFL) */
+@font-face{font-family:'Bellefair';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/bellefair-400-hebrew.woff2) format('woff2');unicode-range:U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F}
+@font-face{font-family:'Bellefair';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/bellefair-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:300;font-display:swap;src:url(../fonts/plex-300-hebrew.woff2) format('woff2');unicode-range:U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:300;font-display:swap;src:url(../fonts/plex-300-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/plex-400-hebrew.woff2) format('woff2');unicode-range:U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/plex-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/plex-600-hebrew.woff2) format('woff2');unicode-range:U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/plex-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Plex Fallback';src:local('Arial');size-adjust:104.04%;ascent-override:99%;descent-override:26.9%;line-gap-override:0%}
+@font-face{font-family:'Bellefair Fallback';src:local('Times New Roman');size-adjust:92.5%;ascent-override:94.05%;descent-override:30.27%;line-gap-override:0%}
+
+:root {
+  --display: "Bellefair", "Bellefair Fallback", "Frank Ruhl Libre", Georgia, serif;
+  --body: "IBM Plex Sans Hebrew", "Plex Fallback", "Assistant", "Segoe UI", Arial, sans-serif;
+}
+:root, [data-time="day"] {
+  --bg: #fbf9f4;
+  --bg2: #f1ece2;
+  --ink: #1f1c18;
+  --soft: #4a443c;
+  --muted: #7a7266;
+  --gold: #a07e42;
+  --gold-soft: rgba(160, 126, 66, .16);
+  --line: rgba(31, 28, 24, .13);
+  --sky-top: #e6eef0;
+  --sky-bottom: #fbf9f4;
+  --orb: #f3d9a0;
+  --orb-glow: rgba(243, 205, 130, .55);
+  --card: rgba(255, 255, 255, .55);
+}
+[data-time="dawn"] {
+  --bg: #f5eee3;
+  --bg2: #ece0cd;
+  --ink: #2a241f;
+  --soft: #514639;
+  --muted: #84776a;
+  --gold: #a9834a;
+  --gold-soft: rgba(169, 131, 74, .17);
+  --line: rgba(42, 36, 31, .14);
+  --sky-top: #e9dcd9;
+  --sky-bottom: #f5eee3;
+  --orb: #f6c98e;
+  --orb-glow: rgba(246, 190, 130, .6);
+  --card: rgba(255, 252, 246, .5);
+}
+[data-time="dusk"] {
+  --bg: #f2e3d0;
+  --bg2: #e8d0b3;
+  --ink: #33251b;
+  --soft: #5b4332;
+  --muted: #8a6b53;
+  --gold: #a9612d;
+  --gold-soft: rgba(169, 97, 45, .16);
+  --line: rgba(51, 37, 27, .15);
+  --sky-top: #d99a74;
+  --sky-bottom: #f2e3d0;
+  --orb: #ee9b5c;
+  --orb-glow: rgba(238, 140, 80, .6);
+  --card: rgba(255, 246, 236, .45);
+}
+[data-time="night"] {
+  --bg: #11141f;
+  --bg2: #181c2b;
+  --ink: #ebe6da;
+  --soft: #c9c3b6;
+  --muted: #9396a6;
+  --gold: #d3b679;
+  --gold-soft: rgba(211, 182, 121, .14);
+  --line: rgba(235, 230, 218, .13);
+  --sky-top: #070912;
+  --sky-bottom: #11141f;
+  --orb: #ece6d4;
+  --orb-glow: rgba(236, 230, 212, .28);
+  --card: rgba(255, 255, 255, .03);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.08rem;
+  line-height: 1.9;
+  font-weight: 300;
+  transition: background-color 1.6s ease, color 1.6s ease;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration-color: var(--gold); text-underline-offset: .28em; text-decoration-thickness: 1px; }
+a:hover { color: var(--gold); }
+:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+::selection { background: var(--gold-soft); }
+
+.skip { position: absolute; inset-inline-start: -999px; top: 0; }
+.skip:focus { inset-inline-start: 1rem; top: 1rem; background: var(--bg); padding: .4rem .8rem; z-index: 10; }
+
+/* ===== כותרת עליונה ===== */
+.top {
+  position: relative; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  max-width: 1120px; margin: 0 auto; padding: 1.6rem 1.6rem 0;
+}
+.mark { text-decoration: none; font-size: 1.15rem; letter-spacing: .04em; white-space: nowrap; }
+.mark small { display: block; font-size: .72rem; color: var(--muted); letter-spacing: .12em; margin-top: -.25rem; }
+.nav { display: flex; gap: 1.6rem; list-style: none; margin: 0; padding: 0; font-size: .95rem; }
+.nav a { text-decoration: none; color: var(--soft); padding: .2rem 0; border-bottom: 1px solid transparent; transition: border-color .4s, color .4s; }
+.nav a:hover { color: var(--ink); border-color: var(--line); }
+.nav a[aria-current="page"] { color: var(--ink); border-color: var(--gold); }
+.nav-toggle { display: none; background: none; border: 0; color: var(--ink); font: inherit; font-size: .95rem; cursor: pointer; padding: .3rem 0; }
+
+@media (max-width: 860px) {
+  .nav-toggle { display: block; }
+  .nav {
+    position: absolute; inset-inline: 0; top: 100%;
+    flex-direction: column; gap: 0; padding: .6rem 1.6rem 1.4rem;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    display: none;
+  }
+  .nav-open .nav { display: flex; }
+  .nav a { display: block; padding: .55rem 0; font-size: 1.1rem; }
+}
+
+/* ===== השמיים: קו אופק, שמש או ירח, כוכבים ===== */
+.sky {
+  --az: .5; --alt: .5;
+  position: relative; overflow: hidden;
+  height: min(46vh, 420px); min-height: 260px;
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+  transition: background 1.6s ease;
+}
+.top + .sky { margin-top: -5.4rem; } /* השמיים ממשיכים גם מאחורי הכותרת */
+.sky.small { height: min(28vh, 240px); min-height: 170px; }
+.sky::after { /* קו האופק */
+  content: ""; position: absolute; inset-inline: 8%; bottom: 0; height: 1px;
+  background: linear-gradient(to left, transparent, var(--gold), transparent); opacity: .7;
+}
+.orb {
+  position: absolute; width: 64px; height: 64px; border-radius: 50%;
+  left: calc(8% + var(--az) * 84%);
+  bottom: calc(var(--alt) * 78% - 32px);
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 50% 50%, var(--orb) 58%, transparent 61%);
+  box-shadow: 0 0 60px 18px var(--orb-glow);
+  transition: left 2.4s cubic-bezier(.4,0,.2,1), bottom 2.4s cubic-bezier(.4,0,.2,1), box-shadow 1.6s, background 1.6s;
+}
+.sky.small .orb { width: 46px; height: 46px; bottom: calc(var(--alt) * 72% - 23px); }
+[data-time="night"] .orb { /* ירח דק */
+  background: transparent;
+  box-shadow: inset -11px 6px 0 0 var(--orb), 0 0 40px 4px var(--orb-glow);
+}
+.stars { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease; }
+[data-time="night"] .stars { opacity: 1; }
+[data-time="dawn"] .stars { opacity: .25; }
+.stars i {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%;
+  background: #f4efe2; opacity: .55;
+  animation: twinkle 6s ease-in-out infinite;
+}
+.stars i.b { width: 3px; height: 3px; opacity: .85; }
+@keyframes twinkle { 50% { opacity: .15; } }
+
+/* ===== פתיחת עמוד ===== */
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.6rem; }
+.narrow { max-width: 680px; margin: 0 auto; }
+.lede { padding: 4.2rem 0 3rem; text-align: center; }
+.greet { font-size: .95rem; color: var(--muted); letter-spacing: .06em; margin: 0 0 1.6rem; min-height: 1.6em; }
+h1, h2, h3, .mark, .daily blockquote, .steps strong, .all-daily li, .way .v, .door h3, .steps li::before { font-family: var(--display); }
+h1, h2, h3 { font-weight: 400; line-height: 1.3; margin: 0; letter-spacing: .005em; }
+h1 { font-size: clamp(2.2rem, 5.4vw, 3.9rem); }
+h2 { font-size: clamp(1.65rem, 3.2vw, 2.35rem); }
+h3 { font-size: 1.35rem; }
+.lede p.sub { max-width: 560px; margin: 1.8rem auto 0; color: var(--soft); font-size: 1.28rem; }
+.eyebrow { display: block; font-size: .8rem; letter-spacing: .22em; color: var(--gold); margin-bottom: 1.1rem; }
+
+.actions { display: flex; gap: 1.1rem; justify-content: center; flex-wrap: wrap; margin-top: 2.6rem; }
+.btn {
+  display: inline-block; text-decoration: none; font-size: 1.02rem;
+  padding: .78rem 2.1rem; border: 1px solid var(--ink); border-radius: 999px;
+  transition: background-color .5s, color .5s, border-color .5s;
+}
+.btn:hover { background: var(--ink); color: var(--bg); }
+.btn.quiet { border-color: var(--line); color: var(--soft); }
+.btn.quiet:hover { border-color: var(--gold); background: transparent; color: var(--ink); }
+
+/* ===== גוף ===== */
+section { padding: 4.5rem 0; }
+.rule { width: 46px; height: 1px; background: var(--gold); margin: 0 auto; border: 0; }
+.prose p { margin: 0 0 1.35rem; color: var(--soft); }
+.prose p:first-of-type { color: var(--ink); }
+.prose h2 { margin: 3.2rem 0 1.4rem; }
+.prose h2:first-child { margin-top: 0; }
+.prose ul { padding-inline-start: 1.2rem; color: var(--soft); }
+.prose li { margin-bottom: .55rem; }
+.prose li::marker { color: var(--gold); }
+.center { text-align: center; }
+
+/* המשפט של היום */
+.daily { text-align: center; padding: 5rem 0; background: var(--bg2); transition: background 1.6s; }
+.daily .label { font-size: .8rem; letter-spacing: .22em; color: var(--gold); }
+.daily blockquote {
+  margin: 1.6rem auto 0; max-width: 760px;
+  font-size: clamp(1.6rem, 3.6vw, 2.5rem); line-height: 1.5;
+}
+
+/* שלוש דלתות */
+.doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.door {
+  display: block; text-decoration: none; padding: 2.6rem 2rem 2.4rem;
+  border-inline-start: 1px solid var(--line);
+  transition: background-color .6s;
+}
+.door:first-child { border-inline-start: 0; }
+.door:hover { background: var(--card); color: inherit; }
+.door .n { font-size: .8rem; color: var(--gold); letter-spacing: .2em; }
+.door h3 { margin: .8rem 0 .7rem; }
+.door p { margin: 0; color: var(--soft); font-size: 1.05rem; }
+.door .go { display: inline-block; margin-top: 1.3rem; font-size: .92rem; color: var(--muted); }
+.door:hover .go { color: var(--gold); }
+@media (max-width: 760px) {
+  .doors { grid-template-columns: 1fr; }
+  .door { border-inline-start: 0; border-top: 1px solid var(--line); }
+  .door:first-child { border-top: 0; }
+}
+
+/* דיוקן */
+.portrait-row { display: grid; grid-template-columns: 300px 1fr; gap: 4rem; align-items: start; }
+@media (max-width: 860px) { .portrait-row { grid-template-columns: 1fr; gap: 2.4rem; } }
+.portrait {
+  aspect-ratio: 4 / 5; width: 100%; max-width: 300px; margin: 0 auto;
+  background: linear-gradient(160deg, var(--bg2), var(--bg));
+  border: 1px solid var(--line);
+  display: grid; place-items: center; text-align: center;
+  color: var(--muted); font-size: .9rem; padding: 1.5rem;
+  filter: grayscale(1);
+}
+.portrait:has(img) { padding: 0; filter: none; overflow: hidden; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+
+/* תמונות: מתחילות בשחור-לבן, והצבע חוזר אליהן לאט כשמגיעים אליהן. כמו אדם שנפתח כשנותנים לו זמן. */
+.js .reveal .portrait img, .js .reveal.photo img { filter: grayscale(1); transition: filter 3.4s ease .9s; }
+.js .reveal.in .portrait img, .js .reveal.in.photo img { filter: grayscale(0); }
+[data-time="night"] .portrait img, [data-time="night"] .photo img { opacity: .92; }
+
+/* תמונה רחבה (עמוד הטיפול) */
+.photo { margin: 0 auto; max-width: 1120px; }
+.photo img { display: block; width: 100%; aspect-ratio: 21 / 10; object-fit: cover; object-position: 50% 9%; }
+@media (max-width: 760px) { .photo img { aspect-ratio: 4 / 5; object-position: 50% 6%; } }
+.photo figcaption { margin-top: 1.1rem; font-size: .95rem; letter-spacing: .04em; }
+
+/* דיוקן קטן בדף הבית */
+.face { display: block; width: 116px; height: 116px; margin: 0 auto; border-radius: 50%; overflow: hidden;
+  border: 1px solid var(--gold); padding: 4px; background: var(--bg); transition: border-color .5s; }
+.face span { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+.face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%;
+  transform: scale(1.2); transform-origin: 52% 6%;
+  filter: grayscale(1); transition: filter 1.8s ease; display: block; }
+.face:hover img { filter: grayscale(0); }
+figure { margin: 0; }
+figcaption { font-size: .85rem; color: var(--muted); text-align: center; margin-top: .8rem; }
+
+/* פרטים למי שצריך */
+details.quiet { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 2.4rem 0; }
+details.quiet summary { cursor: pointer; padding: 1rem 0; color: var(--muted); font-size: 1rem; list-style: none; }
+details.quiet summary::-webkit-details-marker { display: none; }
+details.quiet summary::before { content: "+"; display: inline-block; width: 1.4rem; color: var(--gold); transition: transform .4s; }
+details.quiet[open] summary::before { transform: rotate(45deg); }
+details.quiet ul { margin: 0 0 1.4rem; }
+
+/* רשימה מדורגת */
+.steps { list-style: none; padding: 0; margin: 2rem 0 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.4rem 0; border-top: 1px solid var(--line); color: var(--soft); }
+.steps li::before { content: counter(s, hebrew); color: var(--gold); font-size: 1.3rem; }
+.steps strong { display: block; color: var(--ink); font-weight: 400; font-size: 1.25rem; margin-bottom: .2rem; }
+
+/* מעשי */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; border-top: 1px solid var(--line); margin-top: 2.4rem; }
+.facts div { padding: 1.4rem 1.2rem 1.4rem 0; border-bottom: 1px solid var(--line); }
+.facts dt { font-size: .8rem; letter-spacing: .18em; color: var(--gold); }
+.facts dd { margin: .3rem 0 0; }
+
+/* ===== מעגל הכיסאות ===== */
+.circle-wrap { max-width: 540px; margin: 0 auto; }
+.circle svg { width: 100%; height: auto; display: block; overflow: visible; }
+.circle .ring { fill: none; stroke: var(--line); stroke-width: 1; }
+.circle .chair .seat { fill: var(--bg2); stroke: var(--soft); stroke-width: 1.1; transition: fill 1.6s, stroke 1.6s; }
+.circle .chair .back { fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linecap: round; }
+.circle .chair .person { fill: var(--muted); opacity: .55; }
+.circle .empty { cursor: pointer; outline: none; }
+.circle .empty .seat { fill: var(--gold-soft); stroke: var(--gold); }
+.circle .empty .back { stroke: var(--gold); }
+.circle .empty .halo { fill: var(--orb-glow); opacity: .5; animation: breathe 5.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.circle .empty:hover .seat, .circle .empty:focus-visible .seat { fill: var(--gold); }
+.circle .empty:focus-visible .halo { opacity: .9; }
+.circle .empty .person { opacity: 0; transition: opacity 1.4s ease; fill: var(--gold); }
+.chair-taken .circle .empty .person { opacity: .8; }
+.circle .label { fill: var(--gold); font-size: 13px; letter-spacing: .12em; font-family: var(--display); }
+@keyframes breathe { 50% { opacity: .15; transform: scale(1.18); } }
+.circle-note { text-align: center; color: var(--muted); font-size: 1rem; margin-top: 1rem; }
+
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.6rem; margin-top: 2.6rem; }
+.group { border: 1px solid var(--line); padding: 2rem 1.8rem; background: var(--card); transition: background 1.6s; }
+.group .when { font-size: .85rem; color: var(--gold); letter-spacing: .1em; }
+.group h3 { margin: .6rem 0 .8rem; }
+.group p { margin: 0 0 .8rem; color: var(--soft); font-size: 1.05rem; }
+.group .where { font-size: .92rem; color: var(--muted); margin: 1.2rem 0 0; padding-top: .9rem; border-top: 1px solid var(--line); }
+#join { outline: none; }
+#join[hidden] { display: none; }
+
+/* מחברת */
+.all-daily { list-style: none; padding: 0; margin: 2rem 0 0; }
+.all-daily li { padding: 1.3rem 0; border-top: 1px solid var(--line); font-size: 1.35rem; color: var(--soft); }
+.all-daily li.today { color: var(--ink); }
+.all-daily li.today::after { content: "היום"; font-size: .75rem; letter-spacing: .2em; color: var(--gold); margin-inline-start: 1rem; vertical-align: middle; }
+article.note { padding: 2.6rem 0; border-top: 1px solid var(--line); }
+article.note .date { font-size: .85rem; color: var(--muted); }
+article.note h3 { margin: .3rem 0 1rem; font-size: 1.6rem; }
+
+/* קשר */
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-top: 2.4rem; }
+.way { display: block; text-decoration: none; border: 1px solid var(--line); padding: 1.6rem; text-align: center; transition: border-color .5s, background-color .5s; }
+.way:hover { border-color: var(--gold); background: var(--card); color: inherit; }
+.way .k { display: block; font-size: .8rem; letter-spacing: .2em; color: var(--gold); }
+.way .v { display: block; font-size: 1.3rem; margin-top: .4rem; direction: ltr; unicode-bidi: plaintext; }
+.urgent { margin-top: 3rem; padding: 1.4rem 1.6rem; border-inline-start: 2px solid var(--gold); background: var(--card); color: var(--soft); font-size: 1.05rem; }
+.urgent strong { color: var(--ink); font-weight: 400; }
+
+/* טקסט שעוד צריך להשלים (לסקירה בלבד, להסיר לפני עלייה לאוויר) */
+.tbd { text-decoration: underline dashed var(--gold); text-underline-offset: .3em; }
+
+/* ===== תחתית ===== */
+.foot { border-top: 1px solid var(--line); margin-top: 3rem; padding: 3rem 0 2.6rem; font-size: .92rem; color: var(--muted); }
+.foot .wrap { display: flex; flex-wrap: wrap; gap: 1.6rem 3rem; justify-content: space-between; align-items: flex-end; }
+.mornings { font-size: .88rem; letter-spacing: .05em; }
+.mornings span { color: var(--gold); font-variant-numeric: tabular-nums; }
+.times { display: flex; gap: .3rem; align-items: center; flex-wrap: wrap; }
+.times .t-label { margin-inline-end: .5rem; }
+.times button {
+  background: none; border: 1px solid transparent; color: var(--muted); font: inherit; font-size: .85rem;
+  padding: .15rem .7rem; border-radius: 999px; cursor: pointer; transition: border-color .4s, color .4s;
+}
+.times button:hover { color: var(--ink); }
+.times button[aria-pressed="true"] { border-color: var(--gold); color: var(--ink); }
+
+/* ===== הופעה איטית ===== */
+.js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .8s ease, transform .8s ease; }
+.js .reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+@media (max-width: 600px) {
+  body { font-size: 1.02rem; }
+  .lede { padding: 3rem 0 2.2rem; }
+  section { padding: 3.2rem 0; }
+}
+
+/* =====================================================================
+   הרגעים החיים (magic.js)
+   ===================================================================== */
+
+/* מרקם נייר עדין על כל האתר */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .06; mix-blend-mode: multiply;
+}
+[data-time="night"] body::before { opacity: .09; mix-blend-mode: overlay; }
+
+/* ---- נשימה אחת לפני הכניסה ---- */
+.threshold { display: none; }
+.breathe body { overflow: hidden; }
+.breathe .threshold {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem;
+  background: var(--bg); cursor: pointer; text-align: center;
+  transition: opacity 1.3s ease;
+}
+.threshold.leaving { opacity: 0; pointer-events: none; }
+.breath-orb {
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, var(--orb) 0%, var(--orb-glow) 45%, transparent 70%);
+  transform: scale(.32); opacity: .9;
+}
+.threshold.go .breath-orb { animation: breath 8.6s cubic-bezier(.45,0,.55,1) .9s forwards; }
+@keyframes breath {
+  0% { transform: scale(.32); }
+  46% { transform: scale(1); }
+  54% { transform: scale(1); }
+  100% { transform: scale(.32); }
+}
+.t-line { font-family: var(--display); font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.4; margin: 0; opacity: 0; animation: fadein 1.6s ease .2s forwards; }
+.t-cue { margin: 0; min-height: 1.9em; color: var(--muted); letter-spacing: .3em; font-size: 1rem; }
+.t-skip {
+  position: absolute; bottom: 2.4rem; background: none; border: 0; font: inherit; font-size: .9rem;
+  color: var(--muted); cursor: pointer; letter-spacing: .08em; border-bottom: 1px solid var(--line); padding: .2rem 0;
+}
+.t-skip:hover { color: var(--ink); }
+@keyframes fadein { to { opacity: 1; } }
+
+/* ---- כותרות שנספגות כמו דיו ---- */
+.js .lede h1 .w {
+  display: inline-block; opacity: 0; filter: blur(9px); transform: translateY(.18em);
+  transition: opacity 1.5s ease, filter 1.9s ease, transform 1.6s cubic-bezier(.2,.7,.2,1);
+  transition-delay: calc(var(--d) * 150ms + 120ms);
+}
+.js .lede h1.inked .w { opacity: 1; filter: blur(0); transform: none; }
+.js .lede > :not(h1) { opacity: 0; transition: opacity 1.6s ease 1.15s; }
+.js .lede.inked > :not(h1) { opacity: 1; }
+.js .lede > .greet { transition-delay: .1s; }
+
+/* ---- שמיים חיים ---- */
+.sky-canvas { position: absolute; inset: 0; pointer-events: none; }
+
+/* ---- שדה הבקרים ---- */
+.mornings-section { background: var(--bg2); transition: background 1.6s; margin-top: 2rem; }
+.mornings-section h2 { margin-bottom: 1rem; }
+.mornings-section h2 span { font-variant-numeric: tabular-nums; }
+.m-sub { color: var(--soft); margin: 0 auto 2.6rem; max-width: 520px; }
+.mornings-field { position: relative; max-width: 680px; margin: 0 auto; }
+.mornings-field canvas { display: block; cursor: crosshair; touch-action: pan-y; margin: 0 auto; }
+.today-dot {
+  position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 0 0 var(--gold-soft);
+  opacity: 0; transition: opacity 1.2s ease;
+}
+.mornings-field.done .today-dot { opacity: 1; animation: today 3.2s ease-in-out infinite; }
+.today-dot span {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  font-size: .78rem; letter-spacing: .2em; color: var(--gold); white-space: nowrap;
+}
+@keyframes today { 0%, 100% { box-shadow: 0 0 0 0 var(--gold-soft); } 50% { box-shadow: 0 0 0 9px var(--gold-soft); } }
+.morning-info { margin: 2.4rem 0 0; min-height: 1.9em; color: var(--muted); font-size: .95rem; font-variant-numeric: tabular-nums; }
+
+/* ---- חוט הזהב ---- */
+main { position: relative; }
+.thread {
+  position: absolute; top: 0; left: max(1rem, calc((100vw - 1120px) / 2 - 40px)); width: 80px;
+  pointer-events: none; z-index: 0; overflow: visible;
+}
+.thread path { fill: none; stroke: var(--gold); stroke-width: 1; opacity: .55; transition: stroke-dashoffset .25s linear; }
+.thread circle { fill: var(--gold); opacity: 0; transition: opacity 1s ease; }
+.thread.arrived circle { opacity: 1; animation: today 3.2s ease-in-out infinite; }
+.no-thread .thread, .thread:not([viewBox]) { display: none; }
+@media (max-width: 1000px) { .thread { display: none; } }
+
+/* ---- כיסאות שמתמלאים ---- */
+.js .circle .chair { opacity: 0; transition: opacity 1.1s ease; transition-delay: calc(var(--i) * 170ms); }
+.js .circle.in .chair { opacity: 1; }
+.js .circle .chair .person { transition: opacity 1.2s ease; transition-delay: calc(var(--i) * 170ms + 500ms); }
+.js .circle:not(.in) .chair .person { opacity: 0; }
+.js .circle .label, .js .circle .ring { opacity: 0; transition: opacity 1.4s ease 2.3s; }
+.js .circle.in .label, .js .circle.in .ring { opacity: 1; }
+
+/* ===== פתיחה בלי שמיים ===== */
+main > .lede:first-child, main > .threshold + .thread + .hero, main > .wrap.lede { padding-top: 6.5rem; }
+
+/* דף הבית: הכותרת לצד התמונה של דורון */
+.hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 4.5rem; align-items: center; padding-top: 3.5rem; padding-bottom: 3rem; }
+.hero .lede { text-align: start; padding: 0; }
+.hero .lede .sub { margin-inline: 0; }
+.hero .actions { justify-content: flex-start; }
+.hero-photo { position: relative; max-width: 430px; justify-self: center; width: 100%; }
+.hero-photo img { aspect-ratio: 4 / 5; max-height: calc(100vh - 190px); min-height: 380px; object-position: 50% 7%; }
+.hero-photo::after { /* מסגרת זהב דקה, מוזזת מעט */
+  content: ""; position: absolute; inset: 1.1rem -1.1rem -1.1rem 1.1rem; border: 1px solid var(--gold);
+  opacity: .5; z-index: -1; pointer-events: none;
+}
+.js .reveal.hero-photo img { transition-delay: 1.6s; transition-duration: 4s; }
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; gap: 3rem; padding-top: 2rem; }
+  .hero .lede { text-align: center; }
+  .hero .lede .sub { margin-inline: auto; }
+  .hero .actions { justify-content: center; }
+  .hero-photo { max-width: 360px; }
+}
+
+/* ===== פודקאסט ===== */
+.listen { padding-top: 3rem; }
+.yt {
+  display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 0;
+  margin: 1.4rem auto 0; max-width: 1000px; text-decoration: none;
+  border: 1px solid var(--line); background: var(--card); transition: border-color .6s;
+}
+.yt:hover { border-color: var(--gold); color: inherit; }
+.yt-thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #111; }
+.yt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.6s ease, filter 1.6s ease; filter: saturate(.85); }
+.yt:hover .yt-thumb img { transform: scale(1.04); filter: saturate(1); }
+.yt-thumb::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, transparent 30%, rgba(0,0,0,.35)); }
+.yt-play {
+  position: absolute; z-index: 1; top: 50%; left: 50%; width: 78px; height: 78px; margin: -39px 0 0 -39px;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.85); background: rgba(0,0,0,.25);
+  backdrop-filter: blur(4px); transition: background-color .6s, transform .6s;
+}
+.yt-play::after {
+  content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-38%, -50%);
+  border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent #fff;
+}
+.yt:hover .yt-play { background: var(--gold); transform: scale(1.06); border-color: var(--gold); }
+.yt-len { position: absolute; z-index: 1; bottom: .7rem; left: .7rem; background: rgba(0,0,0,.65); color: #fff;
+  font-size: .8rem; padding: .1rem .5rem; direction: ltr; font-variant-numeric: tabular-nums; }
+.yt-text { display: flex; flex-direction: column; gap: .3rem; padding: 2rem 2.2rem; }
+.yt-kicker { font-size: .78rem; letter-spacing: .2em; color: var(--gold); }
+.yt-title { font-family: var(--display); font-size: 2rem; line-height: 1.3; }
+.yt-sub { color: var(--soft); font-size: 1.02rem; }
+.listen .actions { margin-top: 1.8rem; }
+.yt-frame { position: relative; aspect-ratio: 16 / 9; max-width: 1000px; margin: 1.4rem auto 0; border: 1px solid var(--line); background: #000; }
+.yt-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (max-width: 760px) {
+  .yt { grid-template-columns: 1fr; }
+  .yt-text { padding: 1.4rem 1.3rem 1.6rem; text-align: center; }
+}
+
+/* ===== עמוד טאותרפיה ===== */
+.tao-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; padding-top: 5.5rem; padding-bottom: 2rem; }
+.tao-hero .lede { text-align: start; padding: 0; }
+.tao-hero .lede .sub { margin-inline: 0; }
+.tao-hero .actions { justify-content: flex-start; }
+@media (max-width: 860px) {
+  .tao-hero { grid-template-columns: 1fr; padding-top: 3rem; }
+  .tao-hero .lede { text-align: center; }
+  .tao-hero .lede .sub { margin-inline: auto; }
+  .tao-hero .actions { justify-content: center; }
+}
+.tao-art { max-width: 380px; width: 100%; justify-self: center; text-align: center; }
+.tao-art figcaption { font-family: var(--display); font-size: 1.3rem; color: var(--soft); line-height: 1.6; margin-top: 1rem; }
+.dial12 { width: 100%; height: auto; display: block; overflow: visible; }
+.dial12 .orbit { fill: none; stroke: var(--line); }
+.dial12 .ray { stroke: var(--gold); stroke-width: .8; opacity: 0; }
+.dial12 .step { fill: var(--bg); stroke: var(--gold); stroke-width: 1.2; }
+.dial12 .core { fill: var(--gold-soft); stroke: var(--gold); stroke-width: 1; }
+.dial12 .dao { fill: var(--ink); font-size: 30px; }
+/* הצעדים נדלקים אחד אחד, כל צעד מחבר קו אל המרכז, ואז הכול נושם ומתחיל שוב */
+.dial12 .step { animation: stepOn 14s ease-in-out infinite; animation-delay: calc(var(--i) * .7s); }
+.dial12 .ray { animation: rayOn 14s ease-in-out infinite; animation-delay: calc(var(--i) * .7s); }
+.dial12 .core { animation: coreBreath 14s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes stepOn { 0% { fill: var(--bg); } 6%, 75% { fill: var(--gold); } 90%, 100% { fill: var(--bg); } }
+@keyframes rayOn { 0% { opacity: 0; } 6%, 75% { opacity: .45; } 90%, 100% { opacity: 0; } }
+@keyframes coreBreath { 0%, 55% { transform: scale(1); } 68% { transform: scale(1.22); } 85%, 100% { transform: scale(1); } }
+
+.roots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 3rem; text-align: center; }
+.root svg { width: 84px; height: 84px; display: block; margin: 0 auto 1rem; overflow: visible; }
+.root svg circle { fill: var(--gold); opacity: .25; animation: stepOn2 7s ease-in-out infinite; animation-delay: calc(var(--i) * .35s); }
+@keyframes stepOn2 { 0%, 100% { opacity: .25; } 10%, 60% { opacity: 1; } }
+.root svg text { fill: var(--ink); font-family: var(--display); font-size: 17px; }
+.root svg text.small { font-size: 14px; fill: var(--gold); }
+.root svg .flow { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 90; animation: flow 6s ease-in-out infinite alternate; }
+@keyframes flow { from { stroke-dashoffset: 90; } to { stroke-dashoffset: 0; } }
+.root svg .inf { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 18 82; animation: inf 5s linear infinite; }
+@keyframes inf { to { stroke-dashoffset: -100; } }
+.root h3 { margin-bottom: .5rem; }
+.root p { color: var(--soft); margin: 0 auto; max-width: 280px; font-size: 1.02rem; }
+.roots-join { display: block; width: 100%; height: 70px; margin-top: 1.6rem; }
+.roots-join path { fill: none; stroke: var(--gold); stroke-width: 1; opacity: .6; vector-effect: non-scaling-stroke; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 2.4s ease .6s; }
+.reveal.in .roots-join path { stroke-dashoffset: 0; }
+.roots-one { text-align: center; font-family: var(--display); font-size: 2rem; margin: .4rem 0 0; }
+@media (max-width: 760px) { .roots { grid-template-columns: 1fr; } .roots-join { display: none; } }
+
+.vision-by { color: var(--muted); margin: 1.2rem 0 0; font-size: 1rem; }
+.daily .actions { margin-top: 2rem; }
+
+.narrow-wide { max-width: 880px; }
+.courses { list-style: none; padding: 0; margin: 2.6rem 0 2.4rem; border-top: 1px solid var(--line); }
+.course a {
+  display: grid; grid-template-columns: 3rem 1fr auto 1.6rem; gap: 1.2rem; align-items: baseline;
+  padding: 1.4rem .4rem; border-bottom: 1px solid var(--line); text-decoration: none;
+  transition: background-color .5s, padding .5s;
+}
+.course a:hover { background: var(--card); padding-inline-start: 1rem; color: inherit; }
+.c-n { color: var(--gold); font-size: .9rem; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.c-body { display: flex; flex-direction: column; }
+.c-title { font-family: var(--display); font-size: 1.35rem; line-height: 1.35; }
+.c-desc { color: var(--soft); font-size: .98rem; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .7s ease, opacity .7s ease, margin .7s; }
+.course a:hover .c-desc, .course a:focus-visible .c-desc { max-height: 6em; opacity: 1; margin-top: .4rem; }
+.c-meta { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+.c-go { color: var(--gold); opacity: .5; transition: opacity .5s; }
+.course a:hover .c-go { opacity: 1; }
+@media (hover: none), (max-width: 700px) {
+  .c-desc { max-height: none; opacity: 1; margin-top: .4rem; }
+  .course a { grid-template-columns: 2.4rem 1fr 1.2rem; }
+  .c-meta { grid-column: 2; grid-row: 2; }
+}
+
+/* ===== מייסד טאותרפיה ===== */
+.founder { padding-top: 1rem; }
+.founder-card {
+  display: grid; grid-template-columns: 150px 1fr; gap: 2.4rem; align-items: center;
+  padding: 2.4rem; border: 1px solid var(--line); background: var(--card); text-decoration: none;
+  transition: border-color .6s, background-color .6s;
+}
+.founder-card:hover { border-color: var(--gold); color: inherit; }
+.founder-face { display: block; width: 150px; height: 150px; border-radius: 50%; padding: 5px; border: 1px solid var(--gold); }
+.founder-face img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; filter: grayscale(1); transition: filter 1.8s ease; }
+.founder-card:hover .founder-face img { filter: grayscale(0); }
+.founder-text { display: flex; flex-direction: column; gap: .35rem; }
+.founder-text .eyebrow { margin-bottom: .2rem; }
+.founder-name { font-family: var(--display); font-size: 2rem; line-height: 1.25; }
+.founder-bio { color: var(--soft); font-size: 1.02rem; }
+.founder-go { margin-top: .6rem; color: var(--gold); font-size: .95rem; }
+@media (max-width: 640px) {
+  .founder-card { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 2rem 1.4rem; }
+}
+.founder-face .ff-in { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+.founder-face img { border-radius: 0; object-position: 50% 10%; transform: scale(1.3); transform-origin: 54% 6%; }
+
+/* עמוד הטיפול: תמונה שנשארת לצד הטקסט בגלילה */
+.therapy-row { align-items: start; }
+.sticky-photo { position: sticky; top: 2rem; }
+.sticky-photo .portrait img { object-position: 50% 0%; }
+.therapy-row .prose { max-width: 680px; }
+@media (max-width: 860px) { .sticky-photo { position: static; } }
+
+/* ===== מעגל מדבר ===== */
+.circle-wrap { position: relative; }
+.circle .stone {
+  fill: var(--gold); opacity: 0;
+  transition: transform 1.5s cubic-bezier(.45,0,.2,1), opacity .8s ease;
+  filter: drop-shadow(0 0 5px var(--gold));
+}
+.circle.in .stone { opacity: 1; transition-delay: 0s, 2.4s; }
+.circle .wave { fill: none; stroke: var(--gold); stroke-width: 1.2; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center;
+  animation: wave 3s cubic-bezier(.2,.6,.3,1) forwards; }
+@keyframes wave { from { transform: scale(.4); opacity: .7; } to { transform: scale(9); opacity: 0; } }
+.circle .chair .seat { transition: stroke .6s, fill .6s; }
+.circle .chair.speaking .seat { stroke: var(--gold); stroke-width: 1.8; }
+.circle .chair.speaking .person { fill: var(--gold); opacity: 1; }
+.circle .chair.heard .person { fill: var(--gold); opacity: .85; transition-delay: 0s !important; }
+.circle .chair .person { transition: fill .9s ease, opacity .9s ease; }
+.circle.waiting .empty .halo { opacity: .9; }
+
+/* דורון בראש המעגל */
+.circle .host .seat { fill: var(--gold-soft); stroke: var(--gold); }
+.circle .host .back { stroke: var(--gold); }
+.circle .host-ring { fill: var(--bg); stroke: var(--gold); stroke-width: 1.2; }
+.circle .host image { filter: grayscale(1); transition: filter 1.6s ease; }
+.circle .host.speaking image, .circle .host:hover image { filter: grayscale(0); }
+.circle .host-label { fill: var(--gold); font-family: var(--display); font-size: 14px; letter-spacing: .08em; opacity: 0; transition: opacity 1.4s ease 1s; }
+.circle.in .host-label { opacity: 1; }
+
+/* הקול שעולה במרכז */
+.circle-voice {
+  position: absolute; left: 50%; top: 46.5%; transform: translate(-50%, -50%);
+  width: 40%; margin: 0; text-align: center; pointer-events: none;
+  font-family: var(--display); font-size: clamp(.95rem, 2.3vw, 1.2rem); line-height: 1.45; color: var(--ink);
+}
+.circle-voice span { display: inline-block; opacity: 0; transform: translateY(6px); transition: opacity .9s ease, transform .9s ease; }
+.circle-voice span.on { opacity: 1; transform: none; }
+.circle.waiting .circle-voice { color: var(--gold); }
+.circle-note { line-height: 1.8; }
+@media (prefers-reduced-motion: reduce) { .circle-voice span { opacity: 1; transform: none; } }
+.js .circle.live .chair .person { transition: fill .9s ease, opacity .9s ease; transition-delay: 0s; }
+
+/* קישור לפייסבוק בתחתית */
+.social { display: inline-flex; align-items: center; gap: .45rem; margin-top: .9rem; text-decoration: none; color: var(--muted); font-size: .88rem; transition: color .4s; }
+.social svg { width: 17px; height: 17px; fill: currentColor; }
+.social:hover { color: var(--gold); }
+
+/* =====================================================================
+   צורות לתמונות של דורון
+   ===================================================================== */
+
+/* אור לפי השעה: אותו אור שעל האתר נופל גם על התמונות */
+:root { --light: linear-gradient(170deg, rgba(255,255,255,.28), transparent 55%); --light-blend: soft-light; }
+[data-time="dawn"] { --light: linear-gradient(115deg, rgba(255,168,120,.6) 0%, rgba(255,210,170,.15) 40%, transparent 65%); --light-blend: soft-light; }
+[data-time="dusk"] { --light: linear-gradient(245deg, rgba(255,115,40,.6) 0%, rgba(255,170,90,.2) 45%, transparent 70%); --light-blend: soft-light; }
+[data-time="night"] { --light: radial-gradient(ellipse at 72% 12%, rgba(170,190,255,.28), rgba(12,16,40,.55) 75%); --light-blend: multiply; }
+.lit { position: relative; isolation: isolate; }
+.lit::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: var(--light); mix-blend-mode: var(--light-blend); border-radius: inherit;
+  transition: background 1.6s ease;
+}
+
+/* ---- דף הבית: קשת של פתח ---- */
+.hero-photo img { border-radius: 999px 999px 3px 3px; }
+.hero-photo.lit::before { border-radius: 999px 999px 3px 3px; }
+.hero-photo::after { border-radius: 999px 999px 3px 3px; inset: 1.1rem -1.1rem -1.1rem 1.1rem; }
+
+/* ---- דף הבית: עיגול קטן עם טבעת מילים שמסתובבת לאט ---- */
+.face-wrap { position: relative; display: block; width: 196px; height: 196px; margin: 0 auto; text-decoration: none; }
+.face-wrap .face { position: absolute; top: 40px; left: 40px; }
+.face-ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: ring 70s linear infinite; overflow: visible; }
+.face-ring text { direction: ltr; fill: var(--gold); font-family: var(--display); font-size: 13.5px; letter-spacing: .5px; }
+.face-wrap:hover .face img { filter: grayscale(0); }
+.face-wrap:hover .face-ring { animation-duration: 25s; }
+@keyframes ring { to { transform: rotate(360deg); } }
+
+/* ---- מי אני: אבן שנפתחת ---- */
+.pebble-box { position: relative; max-width: 300px; margin: 0 auto; aspect-ratio: 4 / 5; }
+.pebble {
+  position: absolute; inset: 0;
+  -webkit-mask: url(pebble.svg) center / 100% 100% no-repeat; mask: url(pebble.svg) center / 100% 100% no-repeat;
+}
+.pebble img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }
+.pebble-line { position: absolute; inset: -4% -5% -3% -3%; width: 108%; height: 107%; overflow: visible; pointer-events: none; transform: rotate(-4deg); }
+.pebble-line path { fill: none; stroke: var(--gold); stroke-width: .5; vector-effect: non-scaling-stroke; opacity: .8; }
+.js .reveal .pebble { -webkit-mask-size: 8% 8%; mask-size: 8% 8%; transition: -webkit-mask-size 2.6s cubic-bezier(.6,0,.2,1) .3s, mask-size 2.6s cubic-bezier(.6,0,.2,1) .3s; }
+.js .reveal.in .pebble { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.js .reveal .pebble-line path { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 3.2s ease 1.2s; }
+.js .reveal.in .pebble-line path { stroke-dashoffset: 0; }
+.js .reveal .pebble img { filter: grayscale(1); transition: filter 3.4s ease 1.6s; }
+.js .reveal.in .pebble img { filter: grayscale(0); }
+.pebble-box:hover .pebble-line { transform: rotate(3deg); transition: transform 2s ease; }
+.pebble-line { transition: transform 2s ease; }
+
+/* ---- טיפול אישי: תמונה אחת בשלושה חלקים שמתיישרים ---- */
+.tri { direction: ltr; display: flex; gap: 7px; aspect-ratio: 3 / 4; width: 100%; max-width: 300px; margin: 0 auto; }
+.tri span { position: relative; flex: 1; overflow: hidden; border-radius: 2px; }
+.tri span:first-child { border-radius: 140px 2px 2px 2px; }
+.tri span:last-child { border-radius: 2px 140px 2px 2px; }
+.tri img {
+  position: absolute; top: 0; height: 100%; width: calc(300% + 14px); max-width: none;
+  left: calc(var(--k) * (-100% - 7px)); object-fit: cover; object-position: 50% 8%;
+}
+.js .reveal .tri span { transform: translateY(calc((var(--k) - 1) * 34px)); opacity: .0;
+  transition: transform 2.2s cubic-bezier(.2,.7,.2,1), opacity 1.4s ease; transition-delay: calc(var(--k) * .25s + .2s); }
+.js .reveal.in .tri span { transform: none; opacity: 1; }
+.js .reveal .tri img { filter: grayscale(1); transition: filter 3.4s ease 1.4s; }
+.js .reveal.in .tri img { filter: grayscale(0); }
+.tri:hover span:nth-child(1) { transform: translateY(-6px); }
+.tri:hover span:nth-child(3) { transform: translateY(6px); }
+.tri span { transition: transform 1.2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .face-ring { animation: none; }
+  .js .reveal .pebble { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+}
+
+/* =====================================================================
+   ספריית חוכמה
+   ===================================================================== */
+
+/* קריאה לשעה הזו: מוצג רק המאמר של השעה הנוכחית */
+.hour-pick { margin-top: 1rem; margin-bottom: 4.5rem; }
+.pick { display: none; grid-template-columns: 1.05fr 1fr; gap: 0; text-decoration: none; color: inherit;
+  border: 1px solid var(--line); background: var(--card); border-radius: 3px; overflow: hidden; transition: border-color .5s; }
+.pick:hover { border-color: var(--gold); }
+[data-time="dawn"] .pick[data-for="dawn"], [data-time="day"] .pick[data-for="day"],
+[data-time="dusk"] .pick[data-for="dusk"], [data-time="night"] .pick[data-for="night"] { display: grid; }
+.pick-img { position: relative; overflow: hidden; min-height: 240px; }
+.pick-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 6s ease; }
+.pick:hover .pick-img img { transform: scale(1.05); }
+.pick-text { display: flex; flex-direction: column; justify-content: center; gap: .8rem; padding: 2.2rem 2.4rem; }
+.pick-title { font-family: var(--display); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; color: var(--ink); }
+.pick-why { color: var(--soft); line-height: 1.8; }
+.pick-by { color: var(--gold); font-size: .88rem; margin-top: .4rem; }
+
+/* מדפים */
+.shelf-hint { text-align: center; color: var(--muted); font-size: .92rem; margin-bottom: 2.5rem; }
+.shelf-wrap { margin-bottom: 4.2rem; }
+.shelf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.shelf-head h2 { font-family: var(--display); font-weight: 400; font-size: 1.9rem; margin: 0; }
+.shelf-head span { color: var(--muted); font-size: .88rem; }
+.shelf { display: flex; align-items: flex-end; gap: 8px; height: 330px; }
+.shelf-board { height: 7px; border-radius: 2px; margin-top: -1px;
+  background: linear-gradient(var(--gold-soft), color-mix(in srgb, var(--gold) 55%, transparent));
+  box-shadow: 0 14px 22px -12px color-mix(in srgb, var(--ink) 45%, transparent); }
+
+.book { --tone: color-mix(in srgb, var(--gold) calc(22% + var(--t) * 16%), var(--bg2));
+  position: relative; flex: 0 0 62px; height: var(--h); display: flex; cursor: pointer; outline: none;
+  border-radius: 3px 3px 0 0; overflow: hidden; background: var(--tone); color: var(--ink);
+  box-shadow: inset -6px 0 10px -6px rgba(0,0,0,.25), inset 4px 0 0 rgba(255,255,255,.08);
+  transition: flex-basis .9s cubic-bezier(.5,0,.2,1), height .9s cubic-bezier(.5,0,.2,1), background .6s; }
+.book:nth-child(even) { --tone: color-mix(in srgb, var(--ink) calc(10% + var(--t) * 6%), var(--bg2)); }
+.spine { flex: 0 0 62px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 1.1rem 0 .9rem; }
+.spine b { writing-mode: vertical-rl; font-family: var(--display); font-weight: 400; font-size: 1.1rem; letter-spacing: .02em; white-space: nowrap; }
+.b-em { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .7; }
+.b-open { flex: 1; min-width: 0; padding: 1.5rem 1.4rem 1.3rem .4rem; display: flex; flex-direction: column; gap: .55rem;
+  opacity: 0; transform: translateX(14px); transition: opacity .5s ease, transform .7s ease; }
+.b-open .tag { font-size: .75rem; letter-spacing: .14em; color: var(--muted); }
+.b-open h3 { font-family: var(--display); font-weight: 400; font-size: 1.45rem; line-height: 1.25; margin: 0; }
+.b-open h3 a { color: inherit; text-decoration: none; }
+.b-open p { color: var(--soft); line-height: 1.75; font-size: .95rem; margin: 0; }
+.b-go { margin-top: auto; color: var(--gold); text-decoration: none; font-size: .9rem; }
+.b-go:hover { text-decoration: underline; }
+
+/* ספר פתוח */
+.book.on { flex: 1 1 auto; height: 100%; background: var(--card); box-shadow: 0 0 0 1px var(--line); cursor: default; }
+.book.on .b-open { opacity: 1; transform: none; transition-delay: .35s; }
+.book.on .spine { color: var(--gold); }
+.book:not(.on):hover { height: calc(var(--h) + 3%); }
+
+@media (max-width: 760px) {
+  .pick { grid-template-columns: 1fr; }
+  .pick-img { min-height: 190px; }
+  .pick-text { padding: 1.6rem 1.4rem; }
+  .shelf { flex-direction: column; height: auto; align-items: stretch; gap: 6px; }
+  .book, .book.on { flex: none; height: auto; }
+  .spine { flex-basis: 54px; flex-direction: row; justify-content: flex-start; gap: .8rem; padding: 0 1rem; height: 54px; }
+  .spine b { writing-mode: horizontal-tb; font-size: 1.05rem; }
+  .book { flex-direction: column; }
+  .book .b-open { display: none; }
+  .book.on .b-open { display: flex; padding: .2rem 1.1rem 1.3rem; }
+  .shelf-board { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book, .b-open, .pick-img img { transition: none; }
+}
+
+/* =====================================================================
+   שלוש דלתות חיות
+   ===================================================================== */
+.doors { perspective: 1200px; border-top: 0; gap: 1.4rem; }
+.door {
+  position: relative; border: 1px solid var(--line) !important; border-radius: 160px 160px 4px 4px;
+  padding: 1.6rem 1.8rem 2.2rem; overflow: hidden; isolation: isolate;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d;
+  transition: transform .5s cubic-bezier(.2,.7,.2,1), background-color .6s, border-color .6s, box-shadow .8s;
+}
+.door::before { /* אור שעוקב אחרי העכבר, כמו פנס בתוך פתח */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--gold) 22%, transparent), transparent 70%);
+}
+.door:hover { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)) !important; box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--ink) 40%, transparent); }
+.door:hover::before { opacity: 1; }
+.door .arch { display: block; margin: 0 auto 1.1rem; max-width: 230px; }
+.scene { display: block; width: 100%; height: auto; overflow: visible; }
+.scene * { transform-box: fill-box; transform-origin: center; }
+.scene .p { fill: var(--gold); transition: transform 1.4s cubic-bezier(.3,.8,.2,1), fill .8s; }
+.door h3, .door p, .door .n, .door .go { position: relative; text-align: center; display: block; }
+
+/* אחד על אחד: שתי נשימות שמתקרבות */
+.dyad .halo { fill: var(--gold); opacity: .16; animation: breath 5.5s ease-in-out infinite; }
+.dyad .b .halo { animation-delay: -2.75s; }
+.dyad .a, .dyad .b { transition: transform 1.6s cubic-bezier(.3,.8,.2,1); }
+.dyad .bridge { fill: none; stroke: var(--gold); stroke-width: 1; stroke-dasharray: 3 4; opacity: .55; transition: d 1.6s cubic-bezier(.3,.8,.2,1), stroke-dasharray 1.2s, opacity 1s; }
+.dyad .halo-mid { fill: var(--gold); opacity: 0; transition: opacity 1.6s; transform-origin: 100px 76px; }
+.door:hover .dyad .a { transform: translateX(16px); }
+.door:hover .dyad .b { transform: translateX(-16px); }
+.door:hover .dyad .halo { animation-delay: 0s; }
+.door:hover .dyad .bridge { d: path("M86 76 Q100 64 114 76"); stroke-dasharray: 100 0; opacity: .9; }
+.door:hover .dyad .halo-mid { opacity: .08; animation: breath-mid 5.5s ease-in-out infinite; }
+@keyframes breath-mid { 50% { transform: scale(1.12); opacity: .14; } }
+@keyframes breath { 50% { transform: scale(1.35); opacity: .3; } }
+
+/* קבוצות: מעגל שנושם בגל, ומישהו שמצטרף */
+.ring .orbit { fill: none; stroke: var(--line); stroke-dasharray: 2 5; animation: spin 60s linear infinite; transform-origin: 100px 72px; }
+.ring .p:not(.newcomer) { animation: wave 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * .3s); }
+.ring .newcomer { fill: none; stroke: var(--gold); stroke-width: 1.4; transform: translateY(24px); animation: hesitate 3.6s ease-in-out infinite; }
+.door:hover .ring .newcomer { fill: var(--gold); transform: none; animation: none; }
+.door:hover .ring .p:not(.newcomer) { animation-duration: 2.2s; }
+@keyframes wave { 0%, 60%, 100% { transform: scale(1); opacity: .65; } 30% { transform: scale(1.45); opacity: 1; } }
+@keyframes hesitate { 50% { transform: translateY(18px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* החלמה: שמש שעולה, ויום שנדלק אחרי יום */
+.dawn .horizon { stroke: var(--gold); stroke-width: 1; opacity: .6; }
+.dawn .sun { transform: translateY(34px); animation: rise 9s ease-in-out infinite; transition: transform 2s cubic-bezier(.3,.8,.2,1); }
+.dawn .sun-core { fill: var(--gold); opacity: .85; }
+.dawn .sun-glow { fill: var(--gold); opacity: .14; }
+.dawn .day { fill: var(--line); animation: lightday 7s ease-in-out infinite; animation-delay: calc(var(--i) * .7s); }
+.door:hover .dawn .sun { animation: none; transform: translateY(-6px); }
+.door:hover .dawn .day { animation: none; fill: var(--gold); transition: fill .4s calc(var(--i) * .12s); }
+@keyframes rise { 0%, 100% { transform: translateY(34px); } 50% { transform: translateY(8px); } }
+@keyframes lightday { 0%, 8% { fill: var(--line); } 18%, 70% { fill: var(--gold); } 90%, 100% { fill: var(--line); } }
+
+@media (max-width: 760px) {
+  .doors { gap: 1rem; }
+  .door { border-radius: 120px 120px 4px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene *, .door { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   דף הבית החדש (מהחומר של 2026-12-12)
+   ===================================================================== */
+.h1-name { display: block; font-family: var(--body); font-weight: 400; font-size: .92rem; letter-spacing: .04em;
+  color: var(--gold); margin-bottom: 1.1rem; line-height: 1.6; }
+.invite { color: var(--soft); line-height: 1.85; max-width: 34rem; margin: 0 0 1.8rem; }
+.invite strong { color: var(--ink); font-weight: 400; display: block; margin-top: .5rem; font-family: var(--display); font-size: 1.3rem; }
+.section-head { margin-bottom: 2.6rem; }
+.section-head h2 { margin: .6rem 0 .5rem; }
+.quiet { color: var(--muted); }
+.tagline { color: var(--muted); }
+
+/* ---- יש כאבים שאיש אינו רואה: רצועת לילה קבועה ---- */
+.unseen { position: relative; overflow: hidden; background: #0d1020; color: #e9e6f2; padding: 7rem 0 6.5rem; }
+.unseen .stars { position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(1px 1px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 78% 14%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 64% 62%, #fff, transparent), radial-gradient(1px 1px at 32% 78%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 82%, #fff, transparent), radial-gradient(1px 1px at 46% 36%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 20% 56%, #fff, transparent), radial-gradient(1px 1px at 92% 42%, #fff, transparent);
+  animation: twinkle 7s ease-in-out infinite alternate; }
+@keyframes twinkle { to { opacity: .25; } }
+.unseen h2 { color: #f4efe2; }
+.unseen p { color: #b9b6c8; line-height: 1.95; }
+.unseen-lead { font-family: var(--display); font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.35; color: #e8cf98 !important; margin-bottom: 3.5rem; }
+.night-turn { color: #f4efe2 !important; font-size: 1.15rem; margin-top: 2.2rem; }
+.alone { list-style: none; padding: 0; margin: 1.4rem 0 2.6rem; }
+.alone li { font-family: var(--display); font-size: 1.35rem; color: #d9d4e6; padding: .55rem 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.js .alone li { opacity: 0; filter: blur(6px); transform: translateX(-12px); transition: opacity 1s ease, filter 1s ease, transform 1s ease; transition-delay: calc(var(--i) * .25s); }
+.js .alone.in li { opacity: 1; filter: none; transform: none; }
+.unseen-end strong { display: block; color: #f4efe2; font-weight: 400; font-family: var(--display); font-size: 1.45rem; margin-top: .8rem; line-height: 1.5; }
+
+/* ---- נעים להכיר ---- */
+.meet-grid { display: grid; grid-template-columns: 240px 1fr; gap: 3.5rem; align-items: start; max-width: 960px; margin: 0 auto; }
+.meet-grid .face-wrap { position: sticky; top: 6rem; }
+.behind { list-style: none; padding: 0; }
+.behind li { font-family: var(--display); font-size: 1.25rem; color: var(--ink); padding: .2rem 0; }
+.behind li::before { content: "·"; color: var(--gold); margin-inline-end: .6rem; }
+
+/* ---- ארבע דלתות ---- */
+.doors.four { grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
+.doors.four .door { padding: 1.4rem 1.3rem 2rem; }
+.kin .tie { stroke: var(--gold); stroke-width: 1.2; opacity: .7; transition: opacity 1.2s, stroke-dasharray 1.2s; }
+.kin .other { fill: var(--muted); opacity: .8; }
+.kin .self { fill: var(--gold); }
+.kin .own-halo { fill: var(--gold); opacity: 0; transition: opacity 1.6s; transform-origin: 72px 80px; }
+.door:hover .kin .tie { opacity: .3; stroke-dasharray: 2 5; }
+.door:hover .kin .own-halo { opacity: .16; animation: breath-mid 4.5s ease-in-out infinite; }
+
+/* ---- הדרך שלי: שלושה מעגלים ---- */
+.way-grid { display: grid; grid-template-columns: 300px 1fr; gap: 4rem; align-items: start; max-width: 1040px; margin: 0 auto; }
+.way-visual { position: sticky; top: 7rem; }
+.ripples3 { width: 100%; overflow: visible; }
+.ripples3 .r { fill: none; stroke: var(--line); stroke-width: 1; transition: stroke .9s, stroke-width .9s, fill .9s; }
+.ripples3 .core { fill: var(--gold); }
+.ripples3 .rl { fill: var(--muted); font-family: var(--display); font-size: 13px; text-anchor: middle; transition: fill .9s; }
+.way-grid[data-on="1"] .r1, .way-grid[data-on="2"] .r2, .way-grid[data-on="3"] .r3 { stroke: var(--gold); stroke-width: 1.6; fill: color-mix(in srgb, var(--gold) 7%, transparent); }
+.way-grid[data-on="2"] .r1, .way-grid[data-on="3"] .r1, .way-grid[data-on="3"] .r2 { stroke: var(--gold-soft); }
+.way-grid[data-on="1"] .l1, .way-grid[data-on="2"] .l2, .way-grid[data-on="3"] .l3 { fill: var(--gold); }
+.ripples3 .core { animation: breath 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.dims { list-style: none; padding: 0; margin: 2.4rem 0 0; }
+.dims li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 1rem; padding: 1.6rem 0; border-top: 1px solid var(--line); opacity: .45; transition: opacity .9s; }
+.dims li.on { opacity: 1; }
+.dims .num { font-family: var(--display); font-size: 1.6rem; color: var(--gold); line-height: 1.2; }
+.dims h3 { margin: 0 0 .5rem; }
+.dims p { margin: 0; }
+
+/* ---- שאלות שנושאים בשקט ---- */
+.carried-field { display: flex; flex-wrap: wrap; justify-content: center; gap: .9rem 1rem; max-width: 980px; margin: 0 auto; }
+.carried { font: inherit; font-family: var(--display); font-size: 1.12rem; line-height: 1.45; color: var(--soft);
+  background: var(--card); border: 1px solid var(--line); border-radius: 40px; padding: .85rem 1.4rem; cursor: pointer; max-width: 30rem;
+  animation: drift 9s ease-in-out infinite; animation-delay: calc(var(--i) * -1.3s);
+  transition: color .5s, border-color .5s, background .5s, opacity .6s, transform .6s; }
+.carried:nth-child(3n) { animation-duration: 11s; }
+.carried:nth-child(3n+1) { animation-duration: 13s; }
+.carried:hover { color: var(--ink); border-color: var(--gold-soft); }
+@keyframes drift { 50% { transform: translateY(-7px); } }
+.carried-field.chosen .carried { opacity: .35; }
+.carried-field.chosen .carried.mine { opacity: 1; color: var(--ink); border-color: var(--gold); animation: none; transform: scale(1.04);
+  background: color-mix(in srgb, var(--gold) 9%, var(--card)); }
+.carried-answer { text-align: center; margin-top: 2.4rem; opacity: 0; transform: translateY(10px); transition: opacity .9s, transform .9s; pointer-events: none; }
+.carried-answer.on { opacity: 1; transform: none; pointer-events: auto; }
+.carried-answer p { font-family: var(--display); font-size: 1.3rem; color: var(--ink); }
+
+/* ---- מחשבות מהדרך ---- */
+.thoughts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.thought { display: flex; flex-direction: column; gap: .6rem; padding: 1.8rem 1.6rem; border: 1px solid var(--line); border-radius: 3px;
+  text-decoration: none; color: inherit; background: var(--card); transition: border-color .5s, transform .6s; }
+.thought:hover { border-color: var(--gold); transform: translateY(-4px); }
+.t-shelf { font-size: .78rem; letter-spacing: .14em; color: var(--gold); }
+.t-title { font-family: var(--display); font-size: 1.45rem; line-height: 1.3; color: var(--ink); }
+.t-blurb { color: var(--soft); line-height: 1.75; font-size: .96rem; }
+.t-go { margin-top: auto; padding-top: .6rem; color: var(--muted); font-size: .9rem; }
+.thought:hover .t-go { color: var(--gold); }
+
+/* ---- שאלות נפוצות ---- */
+.faq { border-top: 1px solid var(--line); }
+.qa { border-bottom: 1px solid var(--line); }
+.qa summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary h3 { margin: 0; font-size: 1.22rem; font-weight: 400; }
+.qa summary::after { content: ""; flex: 0 0 11px; height: 11px; border: solid var(--gold); border-width: 0 0 1.4px 1.4px; transform: rotate(-45deg); transition: transform .5s; margin-top: -4px; }
+.qa[open] summary::after { transform: rotate(135deg); margin-top: 4px; }
+.qa p { margin: 0 0 1.4rem; color: var(--soft); line-height: 1.9; }
+
+/* ---- סגירה ---- */
+.begin p { color: var(--soft); line-height: 1.9; }
+.one-line { font-family: var(--display); font-size: clamp(1.5rem, 3vw, 2rem); color: var(--ink) !important; margin: 1.8rem 0; }
+.sign { font-family: var(--display); color: var(--gold) !important; font-size: 1.3rem; }
+.home-end { padding: 5rem 0 6rem; }
+.home-end p { font-family: var(--display); font-size: clamp(1.5rem, 3.2vw, 2.2rem); line-height: 1.45; color: var(--gold); margin: 0; }
+.topics { columns: 2; column-gap: 2rem; }
+.topics li { break-inside: avoid; }
+
+@media (max-width: 1000px) { .doors.four { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) {
+  .doors.four { grid-template-columns: 1fr; }
+  .meet-grid, .way-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .meet-grid .face-wrap { position: relative; top: 0; }
+  .way-visual { position: static; }
+  .way-visual { max-width: 220px; margin: 0 auto; }
+  .thoughts { grid-template-columns: 1fr; }
+  .topics { columns: 1; }
+  .unseen { padding: 5rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carried, .unseen .stars, .ripples3 .core { animation: none; }
+  .js .alone li { opacity: 1; filter: none; transform: none; }
+}
+.meet-grid .face-wrap { justify-self: center; }
+.meet, .way-of, .carried-wrap { overflow-x: clip; }
+
+/* =====================================================================
+   שעון הניקיון
+   ===================================================================== */
+.clean-clock { padding: 6rem 0; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--gold) 6%, transparent) 50%, transparent); }
+.cc-grid { display: grid; grid-template-columns: 320px 1fr; gap: 4rem; align-items: center; max-width: 1000px; margin: 0 auto; }
+.cc-dial { position: relative; width: 100%; aspect-ratio: 1; }
+.cc-dial svg { width: 100%; height: 100%; overflow: visible; }
+.cc-track { fill: none; stroke: var(--line); stroke-width: 1; }
+.cc-day { fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1000; stroke-dashoffset: 1000;
+  transform: rotate(-90deg); transform-origin: 120px 120px; transition: stroke-dashoffset 1s linear; }
+.cc-ticks line { stroke: var(--gold); stroke-width: 1.2; opacity: 0; transition: opacity .5s; transition-delay: calc(var(--i) * 45ms + .6s); }
+.rolled .cc-ticks line { opacity: .55; }
+.cc-sun { fill: var(--gold); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--gold) 80%, transparent)); }
+.cc-pulse { fill: var(--gold); opacity: .08; transform-box: fill-box; transform-origin: center; animation: ccbeat 1s ease-out infinite; }
+@keyframes ccbeat { 0% { transform: scale(.85); opacity: .16; } 100% { transform: scale(1.5); opacity: 0; } }
+.cc-dial-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; pointer-events: none; }
+.cc-today { font-family: var(--display); font-size: 2.1rem; color: var(--ink); line-height: 1; }
+.cc-left { font-size: .82rem; color: var(--muted); }
+
+.cc-count { display: flex; align-items: baseline; gap: .9rem; flex-wrap: wrap; margin: .6rem 0 .4rem; }
+.cc-unit { font-family: var(--display); font-size: 1.8rem; color: var(--soft); }
+.odo { display: inline-flex; direction: ltr; font-family: var(--display); font-size: clamp(3.6rem, 9vw, 6.4rem); line-height: 1; color: var(--gold); }
+.odo-col { display: inline-block; height: 1em; overflow: hidden; }
+.odo-strip { display: flex; flex-direction: column; transform: translateY(0);
+  transition: transform 2.6s cubic-bezier(.2,.75,.15,1); transition-delay: calc(var(--k) * .12s); }
+.odo-strip span { height: 1em; display: block; text-align: center; }
+.rolled .odo-strip { transform: translateY(calc(var(--d) * -1em)); }
+.odo-sep { padding: 0 .02em; }
+.cc-live { color: var(--soft); font-size: 1rem; margin: 0 0 1.6rem; font-variant-numeric: tabular-nums; }
+.cc-live b { font-weight: 400; color: var(--ink); }
+.cc-live .clock { color: var(--gold); letter-spacing: .04em; }
+.cc-word { font-family: var(--display); font-size: 1.35rem; line-height: 1.6; color: var(--ink); margin: 0 0 2rem; }
+.cc-next { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.cc-next > div { display: flex; flex-direction: column; gap: .2rem; padding: 1.1rem .9rem 0 0; border-inline-start: 1px solid var(--line); }
+.cc-next > div:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.cc-next .k { font-size: .78rem; letter-spacing: .1em; color: var(--muted); }
+.cc-next .v { font-family: var(--display); font-size: 1.45rem; color: var(--ink); }
+.cc-next .d { font-size: .85rem; color: var(--soft); }
+.cc-next .cc-only .v { color: var(--gold); }
+
+.cc-mini { display: flex; align-items: center; gap: 1rem; margin: 1.6rem 0 1.2rem; padding: 1rem 1.2rem; text-decoration: none; color: inherit;
+  border: 1px solid var(--line); border-radius: 3px; transition: border-color .5s; }
+.cc-mini:hover { border-color: var(--gold); }
+.cc-mini-n { font-family: var(--display); font-size: 2.3rem; color: var(--gold); line-height: 1; }
+.cc-mini > span:last-child { color: var(--soft); font-size: .95rem; line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .cc-grid { grid-template-columns: 1fr; gap: 2.4rem; text-align: center; }
+  .cc-dial { max-width: 240px; margin: 0 auto; }
+  .cc-count { justify-content: center; }
+  .cc-next { grid-template-columns: 1fr; text-align: center; }
+  .cc-next > div { border-inline-start: 0; border-bottom: 1px solid var(--line); padding: .9rem 0; }
+}
+@media (prefers-reduced-motion: reduce) { .cc-pulse { animation: none; } .odo-strip, .cc-day { transition: none; } }
+
+/* =====================================================================
+   טופס פנייה
+   ===================================================================== */
+.ask-wrap { display: grid; grid-template-columns: 1fr 330px; gap: 3rem; align-items: start; max-width: 1040px; margin: 0 auto; }
+.ask { border: 1px solid var(--line); border-radius: 4px; padding: 2.4rem 2.4rem 2rem; background: var(--card); }
+.ask-title { margin: 0 0 .4rem; }
+.ask-sub { color: var(--muted); font-size: .95rem; margin: 0 0 1.8rem; line-height: 1.75; }
+.ask-q { border: 0; padding: 0; margin: 0 0 1.8rem; }
+.ask-q legend { font-family: var(--display); font-size: 1.25rem; color: var(--ink); margin-bottom: .8rem; padding: 0; display: flex; align-items: center; gap: .7rem; }
+.ask-q .n { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 1px solid var(--gold-soft);
+  font-family: var(--body); font-size: .8rem; color: var(--gold); transition: background .5s, color .5s; }
+.ask-q.done .n { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+.chips { display: flex; flex-wrap: wrap; gap: .55rem; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span { display: inline-block; padding: .55rem 1.1rem; border: 1px solid var(--line); border-radius: 40px; color: var(--soft); font-size: .97rem;
+  transition: border-color .4s, background .4s, color .4s, transform .4s; }
+.chip:hover span { border-color: var(--gold-soft); color: var(--ink); }
+.chip input:checked + span { background: var(--gold); border-color: var(--gold); color: var(--bg); transform: translateY(-1px); }
+.chip input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
+.field > span { font-size: .88rem; color: var(--muted); }
+.field em { font-style: normal; opacity: .75; }
+.field input, .field textarea { font: inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  padding: .5rem .1rem; border-radius: 0; transition: border-color .4s; resize: vertical; }
+.field input:focus, .field textarea:focus { outline: none; border-bottom-color: var(--gold); }
+.field input[dir="ltr"] { text-align: right; }
+.ask-send { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: .6rem; }
+.ask-err { color: var(--gold); min-height: 1.4em; margin: .8rem 0 0; font-size: .92rem; }
+
+/* הפתק: ההודעה נכתבת בזמן אמת */
+.note { position: sticky; top: 6rem; padding: 2rem 1.8rem 1.8rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 2px;
+  transform: rotate(-1.2deg); box-shadow: 0 24px 40px -28px color-mix(in srgb, var(--ink) 50%, transparent);
+  background-image: repeating-linear-gradient(transparent 0 1.9rem, color-mix(in srgb, var(--gold) 16%, transparent) 1.9rem calc(1.9rem + 1px)); }
+.note-k { display: block; font-size: .75rem; letter-spacing: .16em; color: var(--muted); margin-bottom: 1rem; }
+.note-body { font-family: var(--display); font-size: 1.2rem; line-height: 1.9rem; color: var(--ink); margin: 0 0 .4rem; white-space: normal; }
+.note-sign { font-family: var(--display); font-size: 1.2rem; color: var(--gold); }
+
+@media (max-width: 860px) {
+  .ask-wrap { grid-template-columns: 1fr; gap: 2rem; }
+  .note { position: static; transform: none; }
+  .ask { padding: 1.8rem 1.3rem; }
+  .fields { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* =====================================================================
+   עמוד ההחלמה
+   ===================================================================== */
+/* לעולם לא → היום לא */
+.never-sec { text-align: center; padding: 1rem 0 4rem; }
+.never { position: relative; display: inline-flex; align-items: baseline; gap: .35em; font-family: var(--display);
+  font-size: clamp(3.4rem, 10vw, 7rem); line-height: 1.1; color: var(--ink); min-height: 1.2em; }
+.never i { font-style: normal; display: inline-block; }
+.nv-word { display: inline-grid; justify-items: center; }
+.nv-old, .nv-new { grid-area: 1 / 1; display: inline-flex; }
+.nv-new { color: var(--gold); }
+.nv-new i { opacity: 0; }
+.never.go .nv-old i { animation: crumble 1.2s cubic-bezier(.5,0,.8,.4) forwards; animation-delay: calc(var(--i) * .12s); }
+.never.go .nv-new i { filter: blur(10px); animation: inkin 1.1s ease forwards; animation-delay: calc(1s + var(--i) * .16s); }
+.nv-no { color: var(--ink); }
+@keyframes crumble { 40% { opacity: .8; } 100% { opacity: 0; transform: translateY(.9em) rotate(calc((var(--i) - 2) * 14deg)); filter: blur(5px); } }
+@keyframes inkin { to { opacity: 1; filter: none; } }
+.nv-again { display: block; margin: 1rem auto 0; font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 4px; opacity: 0; transition: opacity .8s 3s; }
+.never.go + .nv-again { opacity: 1; }
+
+/* קרחון */
+.berg-sec { padding: 5rem 0 4rem; }
+.berg { position: relative; max-width: 900px; margin: 0 auto; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.berg-sky { position: relative; height: 170px; display: flex; align-items: flex-end; justify-content: center;
+  background: linear-gradient(180deg, var(--bg), var(--bg2)); }
+.tip { width: 230px; height: 120px; clip-path: polygon(50% 0, 64% 30%, 76% 44%, 100% 100%, 0 100%, 20% 52%, 36% 30%);
+  background: linear-gradient(160deg, #fff, color-mix(in srgb, var(--gold) 18%, #e9eef2)); display: grid; place-items: end center; padding-bottom: 1.2rem; }
+.tip span { font-family: var(--display); font-size: 1.25rem; color: #2a3340; }
+.seen { position: absolute; top: 1.2rem; inset-inline-start: 1.4rem; font-size: .8rem; color: var(--muted); letter-spacing: .1em; }
+.waterline { height: 2px; background: linear-gradient(90deg, transparent, #8fb3c9, transparent); position: relative; z-index: 2; }
+.berg-under { position: relative; height: 420px; background: linear-gradient(180deg, #16344a 0%, #0c1e2d 60%, #07131d 100%); cursor: none;
+  --mx: 50%; --my: 40%; }
+.mass { position: absolute; inset: 0 8% 4%; clip-path: polygon(38% 0, 62% 0, 82% 18%, 96% 46%, 88% 78%, 64% 100%, 30% 98%, 8% 74%, 4% 42%, 18% 16%);
+  background: linear-gradient(180deg, rgba(190,220,236,.22), rgba(120,160,190,.08)); }
+.uw { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); white-space: nowrap;
+  font-family: var(--display); font-size: clamp(1rem, 2.2vw, 1.45rem); color: #e8f1f6; opacity: .14; transition: opacity .5s, text-shadow .5s; }
+.berg-under::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(170px circle at var(--mx) var(--my), rgba(255,236,190,.16), transparent 70%); }
+.uw.shine { opacity: 1; text-shadow: 0 0 12px rgba(255,236,190,.5); }
+.lamp-hint { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); font-size: .78rem; color: rgba(232,241,246,.5); letter-spacing: .08em; transition: opacity .6s; }
+.berg.touched .lamp-hint { opacity: 0; }
+@media (hover: none) { .berg-under { cursor: auto; } .uw { opacity: .75; } .lamp-hint { display: none; } }
+
+/* משפחות */
+.family-sec { padding: 5rem 0; background: color-mix(in srgb, var(--gold) 5%, transparent); }
+.fam-grid { display: grid; grid-template-columns: 260px 1fr; gap: 3.5rem; align-items: center; max-width: 980px; margin: 0 auto; }
+.fam-art { text-align: center; }
+.fam-kin { width: 100%; }
+.fam-kin .own-halo { opacity: .14; animation: breath-mid 5s ease-in-out infinite; }
+.fam-cap { font-family: var(--display); color: var(--gold); font-size: 1.2rem; margin-top: .4rem; }
+
+/* שביל 12 האבנים */
+.path-sec { padding: 5rem 0; }
+.path12 { max-width: 1000px; margin: 0 auto; }
+.path12 svg { width: 100%; overflow: visible; }
+.trail { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 1 2.2; }
+.trail-lit { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s ease; opacity: .7; }
+.stone12 { cursor: pointer; outline: none; }
+.stone12 ellipse { fill: var(--bg2); stroke: var(--gold-soft); stroke-width: 1.2; transition: fill .6s, stroke .6s, transform .6s; transform-box: fill-box; transform-origin: center; }
+.stone12 text { font-family: var(--display); font-size: 15px; fill: var(--muted); text-anchor: middle; pointer-events: none; transition: fill .6s; }
+.stone12.past ellipse { fill: color-mix(in srgb, var(--gold) 30%, var(--bg2)); }
+.stone12.on ellipse { fill: var(--gold); stroke: var(--gold); transform: scale(1.22); }
+.stone12.on text { fill: var(--bg); }
+.stone12:hover ellipse, .stone12:focus-visible ellipse { stroke: var(--gold); }
+.step-card { display: flex; flex-direction: column; align-items: center; gap: .2rem; text-align: center; margin-top: 1.2rem; min-height: 7.5rem; }
+.sc-n { font-size: .8rem; letter-spacing: .16em; color: var(--muted); }
+.sc-v { font-family: var(--display); font-size: 2.4rem; color: var(--gold); line-height: 1.2; }
+.sc-t { color: var(--soft); font-size: 1.05rem; }
+.step-card.swap > * { animation: swapin .7s ease; }
+@keyframes swapin { from { opacity: 0; transform: translateY(6px); } }
+
+/* פנסים */
+.helps-sec { padding: 5rem 0 6rem; background: linear-gradient(180deg, transparent, #0d1020 22%, #0d1020 78%, transparent); color: #e9e6f2; }
+.helps-sec h2 { color: #f4efe2; }
+.helps-sec .eyebrow { color: #c9a86a; }
+.lanterns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; max-width: 1040px; margin: 0 auto; }
+.lantern { text-align: center; padding: 1.6rem 1rem; }
+.lantern svg { width: 70px; height: 105px; overflow: visible; }
+.lantern .glass { fill: rgba(255,255,255,.03); stroke: #c9a86a; stroke-width: 1.2; }
+.lantern .cap, .lantern .base { fill: none; stroke: #c9a86a; stroke-width: 1.2; }
+.lantern .flame { fill: #f3c77a; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 1s; }
+.lantern .glow { fill: #f3c77a; opacity: 0; transition: opacity 1.2s; filter: blur(6px); }
+.lanterns.glowing .lantern .flame { opacity: 1; animation: flicker 2.6s ease-in-out infinite; transition-delay: calc(var(--i) * .5s); animation-delay: calc(var(--i) * .5s); }
+.lanterns.glowing .lantern .glow { opacity: .22; transition-delay: calc(var(--i) * .5s); }
+.lantern:hover .glow { opacity: .45 !important; }
+.lantern h3 { color: #f4efe2; font-size: 1.3rem; margin: 1rem 0 .5rem; }
+.lantern p { color: #b9b6c8; line-height: 1.75; margin: 0; font-size: .97rem; }
+.lantern h3, .lantern p { opacity: .35; transition: opacity 1s; }
+.lanterns.glowing .lantern h3, .lanterns.glowing .lantern p { opacity: 1; transition-delay: calc(var(--i) * .5s + .3s); }
+@keyframes flicker { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(.94, 1.06) skewX(2deg); } 60% { transform: scale(1.04, .96) skewX(-2deg); } }
+
+@media (max-width: 860px) {
+  .lanterns { grid-template-columns: 1fr 1fr; }
+  .fam-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .fam-art { max-width: 220px; margin: 0 auto; }
+  .berg-under { height: 380px; }
+}
+@media (max-width: 520px) { .lanterns { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .never.go .nv-old i, .never.go .nv-new i, .lanterns.glowing .lantern .flame { animation: none; }
+  .never.go .nv-old { visibility: hidden; } .never.go .nv-new i { opacity: 1; filter: none; }
+}
+@media (max-width: 600px) {
+  .stone12 ellipse { transform: scale(1.75); }
+  .stone12.on ellipse { transform: scale(2.05); }
+  .stone12 text { font-size: 26px; transform: translateY(5px); }
+  .trail, .trail-lit { stroke-width: 4; }
+}
+
+/* קישור למכללה בראש עמוד ההחלמה */
+.college-link { display: inline-flex; align-items: center; gap: .9rem; margin-top: 1.8rem; padding: .7rem 1.3rem .7rem 1.1rem;
+  border: 1px solid var(--line); border-radius: 60px; text-decoration: none; color: inherit; background: var(--card);
+  transition: border-color .5s, transform .5s; }
+.college-link:hover { border-color: var(--gold); transform: translateY(-2px); }
+.cl-dao { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--gold); color: var(--bg);
+  font-size: 1.15rem; flex: none; transition: transform 1.2s; }
+.college-link:hover .cl-dao { transform: rotate(360deg); }
+.cl-text { display: flex; flex-direction: column; text-align: start; line-height: 1.45; }
+.cl-k { font-family: var(--display); font-size: 1.1rem; color: var(--ink); }
+.cl-v { font-size: .84rem; color: var(--muted); }
+.college-bar { display: flex; justify-content: center; padding: 1.1rem 1.2rem 0; position: relative; z-index: 2; }
+.college-bar .college-link { margin-top: 0; padding: .45rem 1.1rem .45rem .8rem; gap: .7rem; }
+.college-bar .cl-dao { width: 1.9rem; height: 1.9rem; font-size: .95rem; }
+.college-bar .cl-k { font-size: 1rem; }
+.college-bar .cl-v { font-size: .78rem; }
+@media (max-width: 520px) { .college-bar .cl-v { display: none; } }
+.lede .college-link { margin-top: 2rem; }
+.college-link { padding: .5rem 1.15rem .5rem .8rem; gap: .75rem; }
+.college-link .cl-dao { width: 2rem; height: 2rem; font-size: 1rem; }
+.college-link .cl-k { font-size: 1rem; }
+.college-link .cl-v { font-size: .78rem; }
+@media (max-width: 520px) { .college-link .cl-v { display: none; } }
+
+/* הכיסא הזה מחכה: שלושה מעגלים חיים */
+.gcards { gap: 1.8rem; }
+.gcard { display: flex; flex-direction: column; text-decoration: none; color: inherit; text-align: center; align-items: center;
+  border-radius: 999px 999px 14px 14px; padding: 2.2rem 1.8rem 1.6rem; position: relative; overflow: hidden;
+  transition: border-color .8s, transform .8s, box-shadow .8s, background 1.6s; }
+.gcard::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s;
+  background: radial-gradient(60% 40% at 50% 22%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%); }
+.gcard:hover, .gcard:focus-visible { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); transform: translateY(-4px);
+  box-shadow: 0 18px 40px -26px rgba(0,0,0,.5); }
+.gcard:hover::before, .gcard:focus-visible::before { opacity: 1; }
+.gcard .where { align-self: stretch; }
+.gring { width: min(210px, 80%); height: auto; margin: 0 auto .6rem; overflow: visible; }
+.g-floor { fill: none; stroke: var(--line); stroke-dasharray: 2 5; }
+.gseat rect { fill: var(--card); stroke: var(--muted); stroke-width: 1.3; transition: stroke .8s, fill .8s; }
+.gseat path { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-linecap: round; opacity: .6; }
+.gseat:not(.empty) rect { animation: g-breathe 6s ease-in-out infinite; animation-delay: calc(var(--i) * -.7s); }
+@keyframes g-breathe { 50% { fill: color-mix(in srgb, var(--gold) 14%, var(--card)); } }
+.gseat.empty rect { fill: none; stroke: var(--gold); stroke-dasharray: 3 3; animation: g-wait 2.8s ease-in-out infinite; }
+.gseat.empty path { stroke: var(--gold); }
+@keyframes g-wait { 50% { stroke-opacity: .35; } }
+.g-you circle { fill: var(--gold); opacity: 0; transform: translateY(34px); transition: transform 1.1s cubic-bezier(.3,1.3,.5,1), opacity .6s; }
+.gcard:hover .g-you circle, .gcard:focus-visible .g-you circle { opacity: 1; transform: translateY(0); }
+.gcard:hover .gseat.empty rect, .gcard:focus-visible .gseat.empty rect { animation: none; stroke-dasharray: none;
+  fill: color-mix(in srgb, var(--gold) 22%, transparent); }
+.gcard:hover .gseat:not(.empty) rect, .gcard:focus-visible .gseat:not(.empty) rect { stroke: var(--gold); }
+/* החלמה: נר במרכז */
+.g-candle rect { fill: var(--muted); opacity: .7; }
+.g-flame { fill: var(--gold); transform-origin: 100px 99px; animation: g-flick 2.4s ease-in-out infinite; }
+.g-glow { fill: var(--gold); opacity: .12; animation: g-glowp 3.2s ease-in-out infinite; transform-origin: 100px 100px; }
+@keyframes g-flick { 30% { transform: scale(.92, 1.06) rotate(-3deg); } 60% { transform: scale(1.05, .95) rotate(2deg); } }
+@keyframes g-glowp { 50% { opacity: .22; transform: scale(1.12); } }
+/* משפחות: חוטים בין זוגות, ושתי טבעות חופפות */
+.g-kin path, .g-kin circle { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: .55; }
+.g-kin circle:first-of-type { animation: g-near 5s ease-in-out infinite; }
+.g-kin circle:last-of-type { animation: g-near 5s ease-in-out infinite reverse; }
+@keyframes g-near { 50% { transform: translateX(3px); } }
+.g-kin circle:last-of-type { animation-name: g-near2; }
+@keyframes g-near2 { 50% { transform: translateX(-3px); } }
+/* שקט: אדוות */
+.g-ripples circle { fill: none; stroke: var(--gold); stroke-width: 1.1; }
+.g-ripples circle:first-child { fill: var(--gold); opacity: .5; stroke: none; }
+.g-ripples .rp { transform-origin: 100px 100px; animation: g-rip 6s ease-out infinite; opacity: 0; }
+@keyframes g-rip { 0% { transform: scale(.6); opacity: .6; } 100% { transform: scale(4.2); opacity: 0; } }
+.g-seat-word { display: grid; margin: .3rem 0 0; font-size: .88rem; letter-spacing: .06em; color: var(--gold); }
+.gw-a, .gw-b { grid-area: 1/1; transition: opacity .6s, transform .6s; }
+.gw-b { opacity: 0; transform: translateY(6px); }
+.gcard:hover .gw-a, .gcard:focus-visible .gw-a { opacity: 0; transform: translateY(-6px); }
+.gcard:hover .gw-b, .gcard:focus-visible .gw-b { opacity: 1; transform: none; }
+@media (hover: none) { .g-you circle { opacity: .9; transform: none; } .gw-a { opacity: 0; } .gw-b { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gring * { animation: none !important; } }
+.mornings-field canvas { cursor: pointer; }
+.ring-card { position: absolute; transform: translate(-50%, -50%) scale(.85); opacity: 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: .25rem; text-align: center;
+  width: min(230px, 62%); aspect-ratio: 1; justify-content: center; border-radius: 50%;
+  background: radial-gradient(circle, var(--bg2) 55%, color-mix(in srgb, var(--bg2) 0%, transparent) 72%);
+  transition: opacity .6s, transform .7s cubic-bezier(.3,1.3,.5,1); cursor: pointer; }
+.ring-card.on { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+.rc-k { font-family: var(--display); font-size: 1.7rem; color: var(--gold); line-height: 1.1; }
+.rc-d { font-size: .82rem; color: var(--soft); font-variant-numeric: tabular-nums; direction: rtl; }
+.rc-n { font-family: var(--display); font-size: 1.15rem; color: var(--ink); margin-top: .3rem; }
+.rc-s { font-size: .85rem; color: var(--soft); min-height: 1.2em; }
+.rc-m { font-size: .72rem; color: var(--muted); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.mornings-field.pinned .today-dot { opacity: .35; }
+
+/* מחשבות מהדרך: שלושה דפים מתוך ספר */
+.thoughts { align-items: start; gap: 1.6rem; padding-top: 1.4rem; }
+.thought { position: relative; overflow: hidden; padding: 2.4rem 1.9rem 1.8rem; border-radius: 4px 4px 22px 4px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 60%),
+    repeating-linear-gradient(to bottom, transparent 0 31px, color-mix(in srgb, var(--line) 45%, transparent) 31px 32px),
+    var(--card);
+  box-shadow: 0 1px 0 var(--line), 0 22px 40px -32px rgba(0,0,0,.55);
+  transition: border-color .6s, transform .9s cubic-bezier(.2,.9,.3,1), box-shadow .9s; }
+.thought:nth-child(1) { transform: rotate(1.3deg) translateY(.6rem); }
+.thought:nth-child(2) { transform: translateY(-1rem); }
+.thought:nth-child(3) { transform: rotate(-1.3deg) translateY(.6rem); }
+.thoughts .thought:hover { transform: rotate(0) translateY(-1.4rem); border-color: var(--gold);
+  box-shadow: 0 1px 0 var(--gold), 0 34px 50px -30px rgba(0,0,0,.6); }
+/* פינה מקופלת */
+.thought::after { content: ""; position: absolute; left: 0; bottom: 0; width: 26px; height: 26px;
+  background: linear-gradient(45deg, var(--bg) 50%, color-mix(in srgb, var(--gold) 25%, var(--card)) 50%);
+  transition: width .7s, height .7s; }
+.thought:hover::after { width: 40px; height: 40px; }
+.t-ribbon { position: absolute; top: 0; left: 1.6rem; width: 13px; height: 34px; background: var(--gold);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); transition: height .7s cubic-bezier(.3,1.4,.5,1); }
+.thought:hover .t-ribbon { height: 56px; }
+.t-cap { position: absolute; left: 2.6rem; top: -1.4rem; font-family: var(--display); font-size: 9.5rem; line-height: 1;
+  color: var(--gold); opacity: .08; pointer-events: none; transition: opacity .8s, transform 1.2s; }
+.thought:hover .t-cap { opacity: .17; transform: translateY(.5rem) rotate(-4deg); }
+.t-em { width: 46px; height: 46px; overflow: visible; }
+.t-em path, .t-em circle { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linejoin: round; }
+.t-em > :not(.t-ring) { stroke-dasharray: 90; stroke-dashoffset: 90; transition: stroke-dashoffset 2.2s ease .3s, fill .8s; }
+.reveal.in .t-em > :not(.t-ring) { stroke-dashoffset: 0; }
+.thought:nth-child(2) .t-em > :not(.t-ring) { transition-delay: .7s; }
+.thought:nth-child(3) .t-em > :not(.t-ring) { transition-delay: 1.1s; }
+.thought:hover .t-em > :not(.t-ring) { fill: color-mix(in srgb, var(--gold) 22%, transparent); }
+.t-ring { opacity: .3; stroke-dasharray: 2 4; transform-origin: 20px 21px; transition: transform 1.4s, opacity .8s; }
+.thought:hover .t-ring { transform: rotate(90deg) scale(1.12); opacity: .7; }
+.t-shelf { margin-top: .4rem; }
+.t-title { font-size: 1.55rem; }
+.t-go { display: flex; align-items: center; gap: .6rem; }
+.t-line { width: 1.4rem; height: 1px; background: currentColor; transition: width .8s; }
+.thought:hover .t-line { width: 3.2rem; }
+@media (max-width: 900px) {
+  .thoughts .thought, .thought:nth-child(n) { transform: none; }
+  .thoughts .thought:hover { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) { .t-em > :not(.t-ring) { stroke-dashoffset: 0; transition: none; } }
+
+/* כפתורים קבועים בצד: וואטסאפ וחזרה למעלה */
+.float-btns { position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 50; display: flex; flex-direction: column; gap: .7rem; align-items: center; }
+.fb { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0;
+  border: 1px solid var(--line); text-decoration: none; transition: transform .5s cubic-bezier(.3,1.3,.5,1), opacity .5s, background 1.6s, border-color .5s; }
+.fb svg { width: 24px; height: 24px; }
+.fb-wa { background: #25d366; border-color: transparent; box-shadow: 0 10px 24px -10px rgba(37,211,102,.7); position: relative; }
+.fb-wa svg { fill: #fff; }
+.fb-wa::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #25d366; animation: fb-ping 3.6s ease-out infinite; }
+@keyframes fb-ping { 0% { transform: scale(1); opacity: .7; } 60%, 100% { transform: scale(1.55); opacity: 0; } }
+.fb-wa:hover { transform: scale(1.08); }
+.fb-top { width: 44px; height: 44px; background: var(--card); color: var(--gold); box-shadow: 0 8px 20px -12px rgba(0,0,0,.5);
+  opacity: 0; transform: translateY(12px) scale(.8); pointer-events: none; }
+.fb-top svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fb-top.on { opacity: 1; transform: none; pointer-events: auto; }
+.fb-top:hover { border-color: var(--gold); transform: translateY(-3px); }
+.fb-top:hover svg { animation: fb-up 1s ease-in-out infinite; }
+@keyframes fb-up { 50% { transform: translateY(-3px); } }
+@media (max-width: 600px) { .float-btns { left: .9rem; bottom: .9rem; } .fb-wa { width: 48px; height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .fb-wa::after { animation: none; } }
+@media print { .float-btns { display: none; } }
+@media (max-width: 600px) { footer .wrap, footer > div { padding-left: 4.2rem; } }
+/* התשובה מתחת לשאלות לא תופסת מקום כל עוד לא נבחרה שאלה */
+.carried-answer { max-height: 0; margin-top: 0; overflow: hidden;
+  transition: opacity .9s, transform .9s, max-height .9s ease, margin-top .9s ease; }
+.carried-answer.on { max-height: 22rem; margin-top: 2.4rem; }
