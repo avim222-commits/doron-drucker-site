@@ -335,7 +335,8 @@
       var hero = document.querySelector('.hero');
       var top = hero ? hero.offsetTop + hero.offsetHeight : 0;
       svg.style.top = top + 'px';
-      var h = main.scrollHeight - top, w = 80, d = 'M 40 0', y = 0, side = 1;
+      // offsetHeight ולא scrollHeight: אחרת החוט מודד את עצמו, לא מתקצר, ומשאיר חלל ריק בתחתית
+      var h = Math.max(0, main.offsetHeight - top), w = 80, d = 'M 40 0', y = 0, side = 1;
       svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
       svg.style.height = h + 'px';
       while (y < h - 260) {
@@ -359,6 +360,8 @@
     build();
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', build);
+    // הדף התארך או התקצר (פתיחת שאלה, החלפת מאמרים)
+    if ('ResizeObserver' in window) new ResizeObserver(build).observe(main);
     if (document.fonts) document.fonts.ready.then(build);
   }
 
