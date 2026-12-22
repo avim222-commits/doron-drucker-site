@@ -1337,3 +1337,9 @@ main > .lede:first-child, main > .thread + .hero, main > .wrap.lede { padding-to
 .carried-answer { max-height: 0; margin-top: 0; overflow: hidden;
   transition: opacity .9s, transform .9s, max-height .9s ease, margin-top .9s ease; }
 .carried-answer.on { max-height: 22rem; margin-top: 2.4rem; }
+
+/* סוף הדף: בלי חלל ריק מעל התחתית */
+.foot { margin-top: 0; padding: 1.8rem 0 1.6rem; }
+main > section:last-of-type, main > .wrap:last-child { padding-bottom: 3rem; }
+.begin { padding-bottom: 1.5rem; }
+main > .home-end:last-of-type { padding: 1.5rem 0 3rem; }
