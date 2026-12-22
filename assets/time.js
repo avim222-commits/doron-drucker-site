@@ -90,14 +90,6 @@
   document.documentElement.setAttribute('data-time', current);
   document.documentElement.classList.add('js');
 
-  // נשימה אחת לפני הכניסה: רק בדף הבית, פעם אחת בביקור, ולא למי שביקש פחות תנועה
-  try {
-    if (/(^|\/)(index\.html)?$/.test(location.pathname) && !sessionStorage.getItem('dd-breathed') &&
-        !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement.classList.add('breathe');
-    }
-  } catch (e) {}
-
   function setHero(t) {
     var h = document.querySelector('[data-hero-h]'), p = document.querySelector('[data-hero-sub]');
     if (h) h.innerHTML = HERO[t][0];

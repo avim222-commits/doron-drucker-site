@@ -373,37 +373,6 @@ body::before {
 }
 [data-time="night"] body::before { opacity: .09; mix-blend-mode: overlay; }
 
-/* ---- נשימה אחת לפני הכניסה ---- */
-.threshold { display: none; }
-.breathe body { overflow: hidden; }
-.breathe .threshold {
-  position: fixed; inset: 0; z-index: 60;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem;
-  background: var(--bg); cursor: pointer; text-align: center;
-  transition: opacity 1.3s ease;
-}
-.threshold.leaving { opacity: 0; pointer-events: none; }
-.breath-orb {
-  width: 220px; height: 220px; border-radius: 50%;
-  background: radial-gradient(circle, var(--orb) 0%, var(--orb-glow) 45%, transparent 70%);
-  transform: scale(.32); opacity: .9;
-}
-.threshold.go .breath-orb { animation: breath 8.6s cubic-bezier(.45,0,.55,1) .9s forwards; }
-@keyframes breath {
-  0% { transform: scale(.32); }
-  46% { transform: scale(1); }
-  54% { transform: scale(1); }
-  100% { transform: scale(.32); }
-}
-.t-line { font-family: var(--display); font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.4; margin: 0; opacity: 0; animation: fadein 1.6s ease .2s forwards; }
-.t-cue { margin: 0; min-height: 1.9em; color: var(--muted); letter-spacing: .3em; font-size: 1rem; }
-.t-skip {
-  position: absolute; bottom: 2.4rem; background: none; border: 0; font: inherit; font-size: .9rem;
-  color: var(--muted); cursor: pointer; letter-spacing: .08em; border-bottom: 1px solid var(--line); padding: .2rem 0;
-}
-.t-skip:hover { color: var(--ink); }
-@keyframes fadein { to { opacity: 1; } }
-
 /* ---- כותרות שנספגות כמו דיו ---- */
 .js .lede h1 .w {
   display: inline-block; opacity: 0; filter: blur(9px); transform: translateY(.18em);
@@ -459,7 +428,7 @@ main { position: relative; }
 .js .circle.in .label, .js .circle.in .ring { opacity: 1; }
 
 /* ===== פתיחה בלי שמיים ===== */
-main > .lede:first-child, main > .threshold + .thread + .hero, main > .wrap.lede { padding-top: 6.5rem; }
+main > .lede:first-child, main > .thread + .hero, main > .wrap.lede { padding-top: 6.5rem; }
 
 /* דף הבית: הכותרת לצד התמונה של דורון */
 .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 4.5rem; align-items: center; padding-top: 3.5rem; padding-bottom: 3rem; }

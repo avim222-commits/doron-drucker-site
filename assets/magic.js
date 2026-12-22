@@ -1,5 +1,4 @@
 /* הרגעים החיים של האתר:
-   1. נשימה אחת לפני הכניסה (דף הבית)
    2. כותרות שנספגות בדף כמו דיו
    3. שמיים חיים: עננים, להקת ציפורים בשחר ובשקיעה, כוכב נופל בלילה
    4. שדה הבקרים: נקודה לכל בוקר נקי, שורה לכל שנה (עמוד "מי אני")
@@ -42,32 +41,6 @@
     ink(h);
     var lede = document.querySelector('.lede');
     if (lede) lede.classList.add('inked');
-  }
-
-  /* ================= 1. נשימה ================= */
-  function threshold(done) {
-    var t = document.getElementById('threshold');
-    if (!t || !root.classList.contains('breathe')) { done(); return; }
-    var cue = t.querySelector('.t-cue');
-    var timers = [];
-    var finished = false;
-    function end() {
-      if (finished) return; finished = true;
-      timers.forEach(clearTimeout);
-      try { sessionStorage.setItem('dd-breathed', '1'); } catch (e) {}
-      t.classList.add('leaving');
-      setTimeout(function () { root.classList.remove('breathe'); }, 1300);
-      setTimeout(done, 350);
-      document.removeEventListener('keydown', onKey);
-    }
-    function onKey(e) { if (e.key === 'Escape' || e.key === 'Enter') end(); }
-    document.addEventListener('keydown', onKey);
-    t.addEventListener('click', end);
-    t.classList.add('go');
-    timers.push(setTimeout(function () { cue.textContent = 'שאיפה'; }, 1200));
-    timers.push(setTimeout(function () { cue.textContent = 'ונשיפה'; }, 5200));
-    timers.push(setTimeout(function () { cue.textContent = ''; }, 9300));
-    timers.push(setTimeout(end, 9800));
   }
 
   /* ================= 3. שמיים חיים ================= */
@@ -793,7 +766,7 @@
     document.querySelectorAll('[data-talking-circle]').forEach(talkingCircle);
     var th = document.querySelector('svg.thread');
     if (th && !still) th && thread(th);
-    threshold(inkPage);
+    inkPage();
     document.addEventListener('dd-time-change', inkPage);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
