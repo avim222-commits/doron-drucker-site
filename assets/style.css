@@ -435,8 +435,8 @@ main > .lede:first-child, main > .thread + .hero, main > .wrap.lede { padding-to
 .hero .lede { text-align: start; padding: 0; }
 .hero .lede .sub { margin-inline: 0; }
 .hero .actions { justify-content: flex-start; }
-.hero-photo { position: relative; max-width: 430px; justify-self: center; width: 100%; }
-.hero-photo img { aspect-ratio: 4 / 5; max-height: calc(100vh - 190px); min-height: 380px; object-position: 50% 7%; }
+.hero-photo { position: relative; max-width: 460px; justify-self: center; width: 100%; }
+.hero-photo img { height: auto; aspect-ratio: 4 / 5; max-height: calc(100vh - 190px); min-height: 380px; object-position: 50% 7%; }
 .hero-photo::after { /* מסגרת זהב דקה, מוזזת מעט */
   content: ""; position: absolute; inset: 1.1rem -1.1rem -1.1rem 1.1rem; border: 1px solid var(--gold);
   opacity: .5; z-index: -1; pointer-events: none;
