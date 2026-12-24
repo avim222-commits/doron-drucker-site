@@ -2,3 +2,5 @@
 *.py
 *.md
 __pycache__/
+
+lastmod.json
